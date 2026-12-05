@@ -1,0 +1,34 @@
+-- Tugas Praktikum P12 - PostgreSQL
+-- Raditya Alrasyid Nugroho (123140125)
+-- A = 5 (digit terakhir NIM), B = 2 (digit kedua dari belakang)
+-- Jalankan: psql -U radit -d krs_123140125 -h localhost -f query.sql
+-- ON CONFLICT DO NOTHING membuat file ini aman dijalankan ulang.
+
+-- =====================================================================
+-- Soal 1.1 Data diri
+-- =====================================================================
+
+-- 1.1a Tambahkan diri sendiri ke tabel mahasiswa
+INSERT INTO mahasiswa (nim, nama)
+VALUES ('123140125', 'Raditya Alrasyid Nugroho')
+ON CONFLICT (nim) DO NOTHING;
+
+-- 1.1b Ambil 3 + (A mod 3) = 3 + (5 mod 3) = 5 mata kuliah di semester 3.
+--      id mahasiswa dan id matkul dicari lewat subquery berdasarkan NIM dan kode,
+--      bukan angka id yang ditulis langsung.
+INSERT INTO krs (mahasiswa_id, matkul_id, semester)
+VALUES
+  ((SELECT id FROM mahasiswa WHERE nim = '123140125'), (SELECT id FROM matkul WHERE kode = 'IF25-22014'), 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '123140125'), (SELECT id FROM matkul WHERE kode = 'IF25-22017'), 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '123140125'), (SELECT id FROM matkul WHERE kode = 'IF25-21012'), 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '123140125'), (SELECT id FROM matkul WHERE kode = 'IF25-21020'), 3),
+  ((SELECT id FROM mahasiswa WHERE nim = '123140125'), (SELECT id FROM matkul WHERE kode = 'IF25-21099'), 3)
+ON CONFLICT DO NOTHING;
+
+-- 1.1c Cek hasil: KRS semester 3 milik saya
+SELECT m.nim, mk.kode, mk.nama, mk.sks, k.semester
+FROM krs k
+JOIN mahasiswa m ON m.id = k.mahasiswa_id
+JOIN matkul mk ON mk.id = k.matkul_id
+WHERE m.nim = '123140125' AND k.semester = 3
+ORDER BY mk.kode;
