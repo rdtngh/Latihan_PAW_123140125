@@ -5,6 +5,18 @@ app = FastAPI(title="API KRS")
 
 BATAS_BAWAAN = 10  # 5 + A, A = 5
 
+
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$", examples=["IF25-30001"])
+    nama: str = Field(min_length=3, examples=["Pemrograman Berorientasi Objek"])
+    sks: int = Field(ge=1, le=6, examples=[3])
+
+
+class MatkulOut(BaseModel):
+    kode: str
+    nama: str
+    sks: int
+
 DATA: list[dict] = [
     {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
     {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
@@ -21,7 +33,7 @@ def beranda():
 def sapa(nama: str):
     return {"pesan": f"Halo, {nama}! Selamat belajar FastAPI."}
 
-@app.get("/matkul")
+@app.get("/matkul", response_model=list[MatkulOut])
 def daftar_matkul(
     sks: int | None = Query(None, ge=1, le=6),
     batas: int = Query(BATAS_BAWAAN, ge=1),
@@ -33,13 +45,21 @@ def cari_matkul(kode: str) -> dict | None:
     return next((m for m in DATA if m["kode"] == kode), None)
 
 
-@app.get("/matkul/{kode}")
+@app.get("/matkul/{kode}", response_model=MatkulOut)
 def detail_matkul(kode: str):
     matkul = cari_matkul(kode)
     if matkul is None:
         raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
     return matkul
 
-# TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(matkul: MatkulIn):
+    if cari_matkul(matkul.kode) is not None:
+        raise HTTPException(status_code=409, detail=f"Kode {matkul.kode} sudah ada")
+    baru = matkul.model_dump()
+    DATA.append(baru)
+    return baru
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
