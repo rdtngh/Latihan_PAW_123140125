@@ -4,7 +4,7 @@ import { useState } from "react";
 
 const KOSONG = { kode: "", nama: "", sks: "" };
 
-export default function FormTambahMatkul({ api, onBerhasil }) {
+export default function FormTambahMatkul({ api, kunci, onBerhasil }) {
   const [isian, setIsian] = useState(KOSONG);
   const [galatKolom, setGalatKolom] = useState({}); // { kode: "...", nama: "...", sks: "..." }
   const [galatUmum, setGalatUmum] = useState("");
@@ -25,7 +25,7 @@ export default function FormTambahMatkul({ api, onBerhasil }) {
     try {
       const res = await fetch(api, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Kunci": kunci },
         body: JSON.stringify({ kode: isian.kode, nama: isian.nama, sks: Number(isian.sks) }),
       });
       const data = await res.json();
@@ -42,7 +42,7 @@ export default function FormTambahMatkul({ api, onBerhasil }) {
         } else {
           setGalatUmum(pertama.msg);
         }
-      } else if (res.status === 409) {
+      } else if (res.status === 409 || res.status === 401) {
         setGalatUmum(data.detail);
       } else {
         setGalatUmum(`Gagal menambahkan (HTTP ${res.status})`);

@@ -5,6 +5,7 @@ import FormTambahMatkul from "../components/FormTambahMatkul";
 import KartuMatkul from "../components/KartuMatkul";
 
 const API = "http://localhost:8000/matkul";
+const KUNCI = "rahasia-123140125"; // header X-Kunci untuk POST, PUT, DELETE (latihan saja)
 const BATAS_SKS = 22; // 20 + B, B = 2
 
 export default function Beranda() {
@@ -64,7 +65,7 @@ export default function Beranda() {
         />
       ))}
 
-      <FormTambahMatkul api={API} onBerhasil={muat} />
+      <FormTambahMatkul api={API} kunci={KUNCI} onBerhasil={muat} />
     </main>
   );
 }
