@@ -1,0 +1,25 @@
+:root { --utama: hsl(180, 60%, 40%); }   /* hsl(36A, 60%, 40%), A = 5 */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 24px; font-family: sans-serif; line-height: 1.6; }
+button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--utama); background: white; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+[role="alert"] { color: #8C1515; }
+
+.formulir { max-width: 420px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #ddd; }
+.formulir label { display: block; margin-top: 12px; font-weight: bold; }
+.formulir input { width: 100%; padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; font: inherit; }
+.formulir button { margin-top: 16px; }
+.galat { color: #C62828; margin: 4px 0 0; font-size: 0.9rem; }
+.sukses { color: #2E7D32; margin: 12px 0 0; font-weight: bold; }
+
+/* P13: halaman ringkas */
+.wadah { max-width: 720px; margin: 0 auto; }
+.wadah label { display: block; margin-top: 12px; font-weight: bold; }
+.wadah textarea, .wadah select { width: 100%; padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; font: inherit; }
+.penghitung { margin: 4px 0 0; font-size: 0.9rem; color: #555; text-align: right; }
+.penghitung.kurang { color: #C62828; }
+.aksi { display: flex; gap: 8px; margin-top: 12px; }
+.batal { border-color: #C62828; color: #C62828; }
+.status { color: #555; font-style: italic; }
+.hasil { margin-top: 24px; padding: 16px; border: 1px dashed var(--utama); border-radius: 8px; background: #f7fbfb; }
+.lencana { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--utama); color: white; font-size: 0.8rem; font-weight: bold; }
