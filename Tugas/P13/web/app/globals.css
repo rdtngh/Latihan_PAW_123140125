@@ -23,3 +23,4 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status { color: #555; font-style: italic; }
 .hasil { margin-top: 24px; padding: 16px; border: 1px dashed var(--utama); border-radius: 8px; background: #f7fbfb; }
 .lencana { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--utama); color: white; font-size: 0.8rem; font-weight: bold; }
+.umpan { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }

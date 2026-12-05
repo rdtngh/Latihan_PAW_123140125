@@ -1,13 +1,21 @@
 import asyncio
 import json
+import logging
 import os
+import time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
 from typing import Annotated, Literal
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StringConstraints, ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+import database
 
 load_dotenv()
 MODE = os.environ.get("LLM_MODE", "tiruan")
@@ -15,7 +23,17 @@ LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1").rstri
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.2")
 LLM_API_KEY = os.environ.get("LLM_API_KEY", "")  # kunci hanya dibaca dari .env, tidak pernah ditulis di kode
 
-app = FastAPI(title="API Ringkas")
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # Pengayaan: buat tabel umpan_balik bila DATABASE_URL diisi. Bila DB mati, /ringkas tetap jalan.
+    try:
+        database.buat_tabel()
+    except SQLAlchemyError as e:
+        logging.warning("Tabel umpan_balik tidak dapat dibuat: %s", type(e).__name__)
+    yield
+
+
+app = FastAPI(title="API Ringkas", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000"], allow_methods=["*"], allow_headers=["*"])
 
 # TODO 1: model TeksIn (teks 50 sampai 4000 + 100A karakter) dan Ringkasan (poin 1..3, kategori Literal)
@@ -83,7 +101,29 @@ async def tanya_llm(sistem: str, isi: str) -> str:
         return r.json()["choices"][0]["message"]["content"]
 
 
-@app.post("/ringkas", response_model=Ringkasan)
+# Pengayaan: pembatas 5 permintaan per menit per IP (jendela geser, disimpan di memori)
+BATAS_PERMINTAAN = 5
+JENDELA_DETIK = 60
+riwayat_ip: dict[str, deque[float]] = defaultdict(deque)
+
+
+def batasi_laju(request: Request) -> None:
+    ip = request.client.host if request.client else "tanpa-ip"
+    sekarang = time.monotonic()
+    antrean = riwayat_ip[ip]
+    while antrean and sekarang - antrean[0] >= JENDELA_DETIK:
+        antrean.popleft()
+    if len(antrean) >= BATAS_PERMINTAAN:
+        tunggu = int(JENDELA_DETIK - (sekarang - antrean[0])) + 1
+        raise HTTPException(
+            429,
+            f"Terlalu banyak permintaan. Coba lagi dalam {tunggu} detik.",
+            headers={"Retry-After": str(tunggu)},
+        )
+    antrean.append(sekarang)
+
+
+@app.post("/ringkas", response_model=Ringkasan, dependencies=[Depends(batasi_laju)])
 async def ringkas(masukan: TeksIn) -> Ringkasan:
     if MODE == "tiruan":
         await asyncio.sleep(3)  # jeda buatan agar tombol Batal bisa diuji tanpa model
@@ -100,3 +140,27 @@ async def ringkas(masukan: TeksIn) -> Ringkasan:
         return Ringkasan.model_validate_json(keluaran)
     except (ValidationError, json.JSONDecodeError, TypeError):
         raise HTTPException(502, "Model AI tidak memberi ringkasan yang valid")
+
+
+# Pengayaan: umpan balik pengguna disimpan di tabel umpan_balik (PostgreSQL P12)
+class UmpanBalikIn(BaseModel):
+    berguna: bool
+    kategori: Kategori | None = None
+    jumlah_poin: int | None = Field(default=None, ge=1, le=3)
+
+
+class UmpanBalikOut(UmpanBalikIn):
+    id: int
+
+
+@app.post("/umpan-balik", response_model=UmpanBalikOut, status_code=201)
+def umpan_balik(masukan: UmpanBalikIn, db: Session = Depends(database.get_db)) -> UmpanBalikOut:
+    baris = database.UmpanBalik(**masukan.model_dump())
+    try:
+        db.add(baris)
+        db.commit()
+        db.refresh(baris)
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(503, "Database tidak dapat dihubungi")
+    return UmpanBalikOut(id=baris.id, berguna=baris.berguna, kategori=baris.kategori, jumlah_poin=baris.jumlah_poin)

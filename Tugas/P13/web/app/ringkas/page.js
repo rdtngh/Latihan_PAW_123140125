@@ -15,6 +15,10 @@ async function pesanGalat(res) {
     return data?.detail?.[0]?.msg ?? "Masukan tidak valid";
   }
   if (res.status === 502) return "AI gagal memberi ringkasan yang valid, coba lagi";
+  if (res.status === 429) {
+    const data = await res.json().catch(() => null);
+    return data?.detail ?? "Terlalu banyak permintaan, tunggu sebentar";
+  }
   return `Terjadi kesalahan di server (HTTP ${res.status})`;
 }
 
@@ -25,6 +29,7 @@ export default function Ringkas() {
   const [hasil, setHasil] = useState(null); // { poin: string[], kategori: string }, bisa diedit
   const [galat, setGalat] = useState(null);
   const [info, setInfo] = useState(null);
+  const [umpan, setUmpan] = useState(null); // null | "mengirim" | "terkirim" | pesan galat
   const pengendali = useRef(null);
 
   // detik berjalan selama memuat
@@ -45,6 +50,7 @@ export default function Ringkas() {
     setGalat(null);
     setInfo(null);
     setHasil(null);
+    setUmpan(null);
     try {
       const res = await fetch(`${API}/ringkas`, {
         method: "POST",
@@ -68,6 +74,20 @@ export default function Ringkas() {
 
   function batalkan() {
     pengendali.current?.abort();
+  }
+
+  async function kirimUmpanBalik(berguna) {
+    setUmpan("mengirim");
+    try {
+      const res = await fetch(`${API}/umpan-balik`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ berguna, kategori: hasil.kategori, jumlah_poin: hasil.poin.length }),
+      });
+      setUmpan(res.ok ? "terkirim" : "Umpan balik gagal disimpan");
+    } catch {
+      setUmpan("Tidak dapat terhubung ke server");
+    }
   }
 
   function ubahPoin(i, nilai) {
@@ -140,6 +160,23 @@ export default function Ringkas() {
               </option>
             ))}
           </select>
+
+          <div className="umpan">
+            {umpan === "terkirim" ? (
+              <p className="sukses">Terima kasih atas umpan baliknya.</p>
+            ) : (
+              <>
+                <span>Apakah ringkasan ini membantu?</span>
+                <button onClick={() => kirimUmpanBalik(true)} disabled={umpan === "mengirim"}>
+                  👍 Berguna
+                </button>
+                <button onClick={() => kirimUmpanBalik(false)} disabled={umpan === "mengirim"}>
+                  👎 Tidak berguna
+                </button>
+                {umpan && umpan !== "mengirim" && <p role="alert">{umpan}</p>}
+              </>
+            )}
+          </div>
         </section>
       )}
     </main>
