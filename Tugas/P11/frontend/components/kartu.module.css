@@ -1,1 +1,26 @@
-/* TODO 1.1: gaya .kartu: bingkai var(--utama), sudut 8px, padding, jarak bawah 12px, hover */
+.kartu {
+  border: 2px solid var(--utama);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.kartu:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transform: translateY(-2px);
+}
+
+.diambil {
+  background: color-mix(in srgb, var(--utama) 10%, white);
+}
+
+.nama {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.info {
+  margin: 0 0 8px;
+  color: #555;
+}
