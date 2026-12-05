@@ -4,3 +4,10 @@ body { margin: 0; padding: 24px; font-family: sans-serif; line-height: 1.6; }
 button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--utama); background: white; cursor: pointer; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 [role="alert"] { color: #8C1515; }
+
+.formulir { max-width: 420px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #ddd; }
+.formulir label { display: block; margin-top: 12px; font-weight: bold; }
+.formulir input { width: 100%; padding: 6px 8px; border: 1px solid #aaa; border-radius: 6px; font: inherit; }
+.formulir button { margin-top: 16px; }
+.galat { color: #C62828; margin: 4px 0 0; font-size: 0.9rem; }
+.sukses { color: #2E7D32; margin: 12px 0 0; font-weight: bold; }

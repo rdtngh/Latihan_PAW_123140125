@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FormTambahMatkul from "../components/FormTambahMatkul";
 import KartuMatkul from "../components/KartuMatkul";
 
 const API = "http://localhost:8000/matkul";
@@ -12,18 +13,20 @@ export default function Beranda() {
   const [galat, setGalat] = useState(null);
   const [diambil, setDiambil] = useState([]); // daftar kode yang diambil
 
-  useEffect(() => {
-    async function muat() {
-      try {
-        const res = await fetch(API);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        setMatkul(await res.json());
-      } catch (err) {
-        setGalat(err.message);
-      } finally {
-        setMemuat(false);
-      }
+  async function muat() {
+    setGalat(null);
+    try {
+      const res = await fetch(API);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setMatkul(await res.json());
+    } catch (err) {
+      setGalat(err.message);
+    } finally {
+      setMemuat(false);
     }
+  }
+
+  useEffect(() => {
     muat();
   }, []);
 
@@ -60,6 +63,8 @@ export default function Beranda() {
           onAmbil={() => ambil(m.kode)}
         />
       ))}
+
+      <FormTambahMatkul api={API} onBerhasil={muat} />
     </main>
   );
 }
