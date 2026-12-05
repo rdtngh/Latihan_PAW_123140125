@@ -16,6 +16,11 @@ DATA: list[dict] = [
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
+
+@app.get("/halo/{nama}")
+def sapa(nama: str):
+    return {"pesan": f"Halo, {nama}! Selamat belajar FastAPI."}
+
 @app.get("/matkul")
 def daftar_matkul(
     sks: int | None = Query(None, ge=1, le=6),
