@@ -32,3 +32,27 @@ JOIN mahasiswa m ON m.id = k.mahasiswa_id
 JOIN matkul mk ON mk.id = k.matkul_id
 WHERE m.nim = '123140125' AND k.semester = 3
 ORDER BY mk.kode;
+
+-- =====================================================================
+-- Soal 1.2 Tanya data
+-- =====================================================================
+
+-- 1.2a Mata kuliah ber-SKS 3, urut nama
+SELECT kode, nama, sks
+FROM matkul
+WHERE sks = 3
+ORDER BY nama;
+
+-- 1.2b SELECT sebelum UPDATE
+SELECT kode, nama, sks FROM matkul WHERE kode = 'IF25-21020';
+
+-- 1.2c UPDATE dengan WHERE: hanya baris Jaringan Komputer yang berubah (3 -> 4)
+UPDATE matkul SET sks = 4 WHERE kode = 'IF25-21020';
+
+-- 1.2d SELECT sesudah UPDATE
+SELECT kode, nama, sks FROM matkul WHERE kode = 'IF25-21020';
+
+-- 1.2e Kembalikan nilai semula (4 -> 3) supaya data seed tetap utuh,
+--      lalu SELECT untuk memastikan nilainya sudah kembali
+UPDATE matkul SET sks = 3 WHERE kode = 'IF25-21020';
+SELECT kode, nama, sks FROM matkul WHERE kode = 'IF25-21020';
