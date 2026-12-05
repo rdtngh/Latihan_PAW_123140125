@@ -56,3 +56,35 @@ SELECT kode, nama, sks FROM matkul WHERE kode = 'IF25-21020';
 --      lalu SELECT untuk memastikan nilainya sudah kembali
 UPDATE matkul SET sks = 3 WHERE kode = 'IF25-21020';
 SELECT kode, nama, sks FROM matkul WHERE kode = 'IF25-21020';
+
+-- =====================================================================
+-- Soal 2.1 KRS lengkap: JOIN tiga tabel untuk semester 3
+-- =====================================================================
+SELECT m.nama AS mahasiswa, mk.nama AS matkul, mk.sks
+FROM krs k
+JOIN mahasiswa m ON m.id = k.mahasiswa_id
+JOIN matkul mk ON mk.id = k.matkul_id
+WHERE k.semester = 3
+ORDER BY m.nama, mk.nama;
+
+-- =====================================================================
+-- Soal 2.2 Rekap total SKS per mahasiswa
+-- =====================================================================
+
+-- 2.2a Versi tugas: total SKS di atas 6
+SELECT m.nim, m.nama, SUM(mk.sks) AS total_sks
+FROM krs k
+JOIN mahasiswa m ON m.id = k.mahasiswa_id
+JOIN matkul mk ON mk.id = k.matkul_id
+GROUP BY m.id, m.nim, m.nama
+HAVING SUM(mk.sks) > 6
+ORDER BY total_sks DESC;
+
+-- 2.2b Versi hands-on: total SKS di atas 6 + B = 6 + 2 = 8
+SELECT m.nim, m.nama, SUM(mk.sks) AS total_sks
+FROM krs k
+JOIN mahasiswa m ON m.id = k.mahasiswa_id
+JOIN matkul mk ON mk.id = k.matkul_id
+GROUP BY m.id, m.nim, m.nama
+HAVING SUM(mk.sks) > 6 + 2
+ORDER BY total_sks DESC;
