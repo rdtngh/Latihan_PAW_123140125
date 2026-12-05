@@ -1,7 +1,15 @@
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="API KRS")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 BATAS_BAWAAN = 10  # 5 + A, A = 5
 
@@ -79,5 +87,3 @@ def hapus_matkul(kode: str):
     if matkul is None:
         raise HTTPException(status_code=404, detail=f"Mata kuliah {kode} tidak ditemukan")
     DATA.remove(matkul)
-
-# TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
